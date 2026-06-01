@@ -1,0 +1,62 @@
+There are two ways to run it — Docker (easiest) or manual setup.
+
+### Option 1: Docker Compose (recommended)
+
+```bash
+cd "E:\AI Project\docflow-ai"
+
+# Create your .env file
+copy .env.example .env
+# Edit .env and set your ANTHROPIC_API_KEY
+
+# Start everything
+docker compose up --build
+```
+
+This launches PostgreSQL, Redis, backend (port 8000), and frontend (port 3000) in one command.
+
+### Option 2: Manual Setup
+
+You need 3 terminals:
+
+**Terminal 1 — Database (if you don't have PostgreSQL/Redis running):**
+```bash
+docker run -d --name docflow-db -e POSTGRES_USER=docflow -e POSTGRES_PASSWORD=docflow -e POSTGRES_DB=docflow -p 5432:5432 postgres:16-alpine
+docker run -d --name docflow-redis -p 6379:6379 redis:7-alpine
+```
+
+**Terminal 2 — Backend:**
+```bash
+cd "E:\AI Project\docflow-ai\backend"
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+copy ..\.env.example ..\.env
+# Edit .env and set your ANTHROPIC_API_KEY
+uvicorn app.main:app --reload --port 8000
+```
+
+**Terminal 3 — Frontend:**
+```bash
+cd "E:\AI Project\docflow-ai\frontend"
+npm install
+npm run dev
+```
+
+### Access Points
+
+| Service | URL |
+|---------|-----|
+| Frontend | http://localhost:3000 |
+| Backend API | http://localhost:8000 |
+| API Docs (Swagger) | http://localhost:8000/docs |
+| Health Check | http://localhost:8000/health |
+
+### Quick Test Without UI
+
+```bash
+# Register a user
+curl -X POST http://localhost:8000/api/v1/auth/register -H "Content-Type: application/json" -d "{\"email\":\"demo@example.com\",\"password\":\"demo123\",\"full_name\":\"Demo User\",\"role\":\"analyst\"}"
+```
+
+The one prerequisite you **must** have is a valid `ANTHROPIC_API_KEY` in your `.env` file for the AI processing to work. Everything else (auth, CRUD, dashboard) works without it.
